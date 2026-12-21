@@ -11,7 +11,7 @@ const prod = process.env.NODE_ENV === 'production', dev = process.env.ARCADIA_DE
 if (!url && !dev) { console.error('DATABASE_URL 이 필요합니다. (개발용 임시 저장소는 ARCADIA_DEV=1 로만 켤 수 있습니다)'); process.exit(1); }
 const store = url ? new PgStore(url, readFileSync(find(join(here, 'schema.sql'), join(here, '../../server/schema.sql')), 'utf8')) : new MemoryStore();
 const game = new Game(store, dev); await game.init();
-const root = find(join(here, '../client'), join(here, '../dist/client')) + sep; const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
+const root = find(join(here, '../dist/client'), join(here, '../client')) + sep; const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
 
 const http = createServer((q, s) => {
   const path = decodeURIComponentSafe((q.url ?? '/').split('?')[0]); if (path === '/health') { s.writeHead(200, { 'content-type': 'application/json' }); return s.end(JSON.stringify({ ok: true, store: store.kind, online: game.online.length, rooms: game.world.rooms.size })); }

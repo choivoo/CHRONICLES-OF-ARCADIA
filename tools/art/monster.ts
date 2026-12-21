@@ -2,7 +2,7 @@ import type { BossDef, MonsterDef } from '../../shared/types.ts';
 import { BOSS } from '../../shared/data/monsters.ts';
 import { DARK, GOLD, Img, STEEL, WHITE, WOOD, alpha, hex, mix, ramp, rng, type C, type Ramp } from './lib.ts';
 /** 12프레임: 대기2 이동4 공격3 피격1 사망2 */
-export const MOB_FRAMES = { idle: [0, 2], move: [2, 4], attack: [6, 3], hit: [9, 1], death: [10, 2] } as const;
+export { MOB_FRAMES } from '../../shared/sprites.ts';
 interface A { k: number; t: number; mv: number; atk: number; r: Ramp; a: Ramp; hue: C; s: () => number; v: number[]; boss: boolean; cx: number; by: number; hurt: boolean; dark: Ramp }
 const eye = (g: Img, x: number, y: number, k: number, o: A, angry = true) => { const w = Math.max(2, Math.round(2 * k * 0.8)), h = Math.max(3, Math.round(3.4 * k * 0.8)); if (o.hurt) { g.line(x - w, y, x + w, y + 1, DARK[0], k > 1.6 ? 2 : 1); return; } g.rect(x, y - h / 2, w, h, o.boss ? o.hue : DARK[0]); g.rect(x, y - h / 2, Math.max(1, w / 2), Math.max(1, h / 3), WHITE[4]); if (o.boss) g.rect(x + w / 2, y - h / 4, Math.max(1, w / 2), h / 2, DARK[0]); if (angry) g.line(x - w * 0.6, y - h * 0.9, x + w * 1.3, y - h * 0.55, o.r[0], k > 1.6 ? 2 : 1); };
 const fang = (g: Img, x: number, y: number, k: number) => g.poly([[x - k, y], [x + k, y], [x, y + 3 * k]], WHITE);

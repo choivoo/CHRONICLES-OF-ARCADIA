@@ -9,7 +9,7 @@ const D = Math.PI / 180; const p = (o: Pose) => o;
 const run = (i: number): Pose => { const t = i / 6 * Math.PI * 2, s = Math.sin(t), c = Math.cos(t); return p({ bob: Math.abs(c) * 2 - 1, lean: 3, fa: [-s * 55, 60], ba: [s * 55, 70], ff: [s * 9, Math.max(0, c) * 6], bf: [-s * 9, Math.max(0, -c) * 6], wa: 118 - s * 12, cape: 7 + s * 2, eye: 'fierce' }); };
 const walk = (i: number): Pose => { const t = i / 4 * Math.PI * 2, s = Math.sin(t), c = Math.cos(t); return p({ bob: Math.abs(c), lean: 1, fa: [-s * 28, 25], ba: [s * 28, 25], ff: [s * 5, Math.max(0, c) * 3], bf: [-s * 5, Math.max(0, -c) * 3], wa: 130 - s * 6, cape: 3 + s }); };
 /** 32프레임: 대기4 걷기4 달리기6 도약 낙하 착지 공격4 시전3 피격 사망3 승리2 등반2 */
-export const FRAMES = { idle: [0, 4], walk: [4, 4], run: [8, 6], jump: [14, 1], fall: [15, 1], land: [16, 1], attack: [17, 4], cast: [21, 3], hit: [24, 1], death: [25, 3], victory: [28, 2], climb: [30, 2] } as const;
+export { FRAMES } from '../../shared/sprites.ts';
 const POSES: Pose[] = [
   ...[0, 1, 1, 0].map((b, i) => p({ bob: b, fa: [14, 26], ba: [-10, 14], ff: [4, 0], bf: [-4, 0], wa: 128 + b * 2, cape: i % 2, eye: 'open' })), ...[0, 1, 2, 3].map(walk), ...[0, 1, 2, 3, 4, 5].map(run),
   p({ bob: -1, lean: 2, fa: [70, 40], ba: [-60, 20], ff: [6, 7], bf: [-5, 3], wa: 100, cape: -3, eye: 'fierce' }), p({ lean: -1, fa: [100, 20], ba: [-80, 10], ff: [5, 2], bf: [-6, 5], wa: 80, cape: 9 }), p({ bob: 5, lean: 2, fa: [35, 40], ba: [-35, 30], ff: [7, 0], bf: [-7, 0], wa: 110, cape: 2 }),
