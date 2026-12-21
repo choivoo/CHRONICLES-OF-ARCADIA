@@ -11,7 +11,7 @@ export const rogue: RawClass[] = [
 비검회수 pierce.x2.bleed, 바꿔치기 counter.stealth, 약탈 +gain
 금은보화난사 fan.x10.fin.knock, 대도의발자취 +speed` },
 { n:'그림자무희',id:'shadowdancer',w:'fan',a:'cloth',p:'luk',s:'int',role:'무용 딜러',res:['rhythm','춤사위'],el:'dark',stages:'야무희,흑접무희,월하무신',lore:'달빛 아래 춤이 끝날 때 관객은 아무도 남지 않는다.',look:'ribbon,hanbok,#5a2a5a,#e07ab0,#201828',kit:`
-부채가르기 slash.x2.weak, 그림자나비 homing.x2.dark, 회무 spin.evade, 유혹 +status
+부채가르기 slash.x2.weak, 그림자나비 homing.x2.dark, 회무 dash.x2.evade, 유혹 +status
 흑접난무 chain.silence, 장막 field.weak.slow, 여운 +echo
 독무 spin.x5.life, 군무 buff.party.haste.crit, 관객 +aura
 월하독무 spin.x12.big.weak, 앵콜 +reset` },

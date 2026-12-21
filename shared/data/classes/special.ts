@@ -6,7 +6,7 @@ export const special: RawClass[] = [
 와이번소환 summon.wind.far.big, 희생폭발 nova.big.life, 추가계약 +echo
 군단소환 summon.x6.atk, 만계의열쇠 +cooldown` },
 { n:'연금술사',id:'alchemist',w:'wand',a:'light',p:'int',s:'dex',role:'물약 투척',res:['ammo','플라스크'],el:'poison',stages:'숙련연금사,대연금술사,현자의돌주인',lore:'납을 금으로 바꾸려다 솥을 폭발시키는 법을 먼저 익혔다.',look:'goggles,coat,#8a7a30,#5ad08a,#c06a3a',kit:`
-산성플라스크 shot.weak.poison, 폭발플라스크 shot.big.launch@fire, 부스터물약 buff.haste.regen, 조제법 +area
+산성플라스크 shot.weak.poison, 폭발플라스크 shot.big.launch@fire, 부스터도약 leap.haste.regen, 조제법 +area
 치유물약 heal.party.gain, 냉각플라스크 field.freeze@ice, 촉매 +status
 호문쿨루스 summon.poison.heal, 변환 mark.heal, 절약 +gain
 현자의폭발 rain.x5.poison.burn.big, 생명의영약 +killheal` },

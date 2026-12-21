@@ -16,7 +16,7 @@ export interface Player {
   send: (m: unknown) => void; online: boolean; lastSeen: number; room: Room | null; body: Body; queue: [number, number][]; ack: number; budget: number; idleTicks: number; warp: number;
   hp: number; d: Derived; res: Res; cds: Record<string, number>; basicAt: number; buffs: Map<string, number>; shield: number; shieldUntil: number; statuses: Map<StatusKind, Status>;
   dead: boolean; invuln: number; combatAt: number; stillAt: number; reviveCd: number; counter: { until: number; power: number; skill: string } | null; form: { until: number; mods: string[] } | null; pets: Pet[]; noHit: number;
-  anim: string; animUntil: number; trade: Trade | null; party: Party | null; invites: Map<string, { kind: 'party' | 'guild' | 'trade'; from: string; id: string; until: number }>; hard: boolean; dirty: boolean; look: string; chatAt: number[]; secretMap?: string; saving?: Promise<void>;
+  anim: string; animUntil: number; trade: Trade | null; party: Party | null; invites: Map<string, { kind: 'party' | 'guild' | 'trade'; from: string; id: string; until: number }>; hard: boolean; dirty: boolean; look: string; chatAt: number[]; saveDirty: boolean; sent: Record<string, string>; known: Map<string, string>; useAt: number;
 }
 export interface Pet { id: number; x: number; y: number; until: number; next: number; power: number; mods: string[]; statuses: StatusKind[]; element: string; range: number; skill: string }
 export interface Mob {

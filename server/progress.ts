@@ -10,7 +10,9 @@ import { FACTIONS } from '../shared/data/lore.ts';
 import { ACHIEVEMENTS } from '../shared/achievements.ts';
 import { BAG_SIZE, MAX_LEVEL, MAX_PLUS, MAX_RANK, STORAGE_SIZE, canEquip, derive, enhanceInfo, expNeed, knownSkills } from '../shared/formulas.ts';
 import { newRes } from '../shared/resource.ts';
+import { complete, period, regionPct, secretKey, secretMet, whyNot } from '../shared/rules.ts';
 import type { CharState, Guild, Player } from './model.ts';
+export * from '../shared/rules.ts';
 
 export class Refuse extends Error {}
 export function need(ok: unknown, msg: string): asserts ok { if (!ok) throw new Refuse(msg); }
@@ -58,7 +60,7 @@ export const bagOps = {
 
 // ── 성장 ─────────────────────────────────────────────────
 export function gainExp(p: Player, n: number) {
-  if (n <= 0) return; p.s.mastery[p.s.cls] = (p.s.mastery[p.s.cls] ?? 0) + Math.ceil(n / (20 + p.s.level * 4)); if (p.s.level >= MAX_LEVEL) return; p.s.exp += Math.round(n); let up = false;
+  if (n <= 0) return; const gl = guildOf(p.s.guild); if (gl) n *= 1 + Math.min(10, gl.s.level) / 100; p.s.mastery[p.s.cls] = (p.s.mastery[p.s.cls] ?? 0) + Math.ceil(n / (20 + p.s.level * 4)); if (p.s.level >= MAX_LEVEL) return; p.s.exp += Math.round(n); let up = false;
   while (p.s.level < MAX_LEVEL && p.s.exp >= expNeed(p.s.level)) { p.s.exp -= expNeed(p.s.level); p.s.level++; p.s.sp++; up = true; }
   if (p.s.level >= MAX_LEVEL) p.s.exp = 0; if (up) { refresh(p); p.hp = p.d.hp; p.room?.fx.push({ t: 'levelup', id: p.id, level: p.s.level }); event(p, 'level', '', 0); setCounter(p, 'level', p.s.level); setCounter(p, 'classlevel.' + p.s.cls, p.s.level); autoBar(p); } p.dirty = true;
 }
@@ -80,34 +82,21 @@ function after(p: Player, key: string) {
   for (const a of ACHIEVEMENTS) if (a.key === key && !p.s.ach.includes(a.id) && p.s.counters[key] >= a.n) { p.s.ach.push(a.id); p.s.gold += a.gold; p.send({ t: 'ach', name: a.name, desc: a.desc, gold: a.gold }); }
   for (const c of CLASSES) if (c.secret && secretKey(c.secret) === key) checkSecret(p, c.id);
 }
-export const secretKey = (s: { type: string; target: string }) => s.target ? `${s.type}.${s.target}` : s.type;
-export const secretMet = (p: Pick<Player, 's'>, cls: string) => { const s = CLASS[cls].secret; return !!s && (p.s.counters[secretKey(s)] ?? 0) >= s.count; };
 function checkSecret(p: Player, cls: string) { const id = `found.${cls}`; if (p.s.counters[id] || !secretMet(p, cls)) return; p.s.counters[id] = 1; p.dirty = true; p.send({ t: 'secret', cls, text: CLASS[cls].secret!.hint }); }
 
 // ── 의뢰 ─────────────────────────────────────────────────
-const KST = 9 * 3600e3; export const period = (r: 'daily' | 'weekly', now = Date.now()) => { const d = Math.floor((now + KST) / 864e5); return r === 'daily' ? d : Math.floor((d + 3) / 7); };
-export const isDone = (p: Pick<Player, 's'>, q: QuestDef) => q.repeat ? p.s.done[q.id] === period(q.repeat) : q.id in p.s.done;
-export function whyNot(p: Pick<Player, 's'>, q: QuestDef): string | null {
-  if (q.guild) return '길드 창에서 받는 의뢰입니다'; if (p.s.quests[q.id]) return '이미 진행 중입니다'; if (isDone(p, q)) return '이미 마친 의뢰입니다'; if (p.s.level < q.level) return `레벨 ${q.level}부터 받을 수 있습니다`; if (q.prereq.some(r => !(r in p.s.done))) return '앞선 의뢰를 먼저 마쳐야 합니다';
-  if (q.cat === '비전' && !secretMet(p, q.classId!)) return '아직 드러나지 않은 이야기입니다'; if (q.rewards.advance) {
-    if (q.stage === 1) { if (CLASS[q.classId!].hidden ? !p.s.unlocked.includes(q.classId!) : p.s.cls !== 'novice') return '지금은 선택할 수 없는 길입니다'; if (p.s.stageOf[q.classId!]) return '이미 익힌 직업입니다'; }
-    else if (p.s.cls !== q.classId || p.s.stage !== q.stage! - 1) return '지금 직업의 다음 전직이 아닙니다';
-  } return null;
-}
 export function accept(p: Player, id: string) {
   const q = QUEST[id]; need(q, '없는 의뢰입니다'); const why = whyNot(p, q); need(!why, why!); if (q.rewards.advance) nearRole(p, ['스승']); else if (q.giver) nearNpc(p, q.giver);
   need(Object.keys(p.s.quests).length < 40, '의뢰는 40개까지 동시에 진행할 수 있습니다'); p.s.quests[id] = { n: q.objectives.map(() => 0) }; sync(p, id); p.dirty = true;
 }
 /** 누적이 아니라 현재 상태로 판정하는 목표를 갱신 */
 function sync(p: Player, id: string) { const q = QUEST[id], g = p.s.quests[id]; q.objectives.forEach((o, i) => { if (o.type === 'collect') g.n[i] = Math.min(o.count, has(p.bag, o.target)); if (o.type === 'level') g.n[i] = Math.min(o.count, p.s.level); if (o.type === 'visit' && p.room?.map.id === o.target) g.n[i] = 1; if (o.type === 'secret' && p.s.secrets.includes(o.target)) g.n[i] = 1; if (o.type === 'region') g.n[i] = Math.min(o.count, regionPct(p, +o.target)); }); }
-export function regionPct(p: Pick<Player, 's'>, t: number) { const pre = (id: string) => Math.floor((+id.slice(1) - 1) / 10) + 1 === t; const maps = p.s.visited.filter(pre).length, sec = p.s.secrets.filter(pre).length, bs = p.s.bosses.filter(b => +b.slice(1, 3) === t).length; return Math.round(maps * 6 + sec * 10 + bs * 6); }
 let guildOf: (id: string | null) => Guild | undefined = () => undefined; let guildDirty = (_g: Guild) => {}; export const bindGuild = (f: typeof guildOf, d: typeof guildDirty) => { guildOf = f; guildDirty = d; };
 export function event(p: Player, type: string, target: string, n: number) {
   for (const [id, g] of Object.entries(p.s.quests)) { const q = QUEST[id]; if (!q) { delete p.s.quests[id]; continue; } const was = complete(q, g.n); q.objectives.forEach((o, i) => { if (o.type === type && (!o.target || o.target === target) && n) g.n[i] = Math.min(o.count, g.n[i] + n); }); sync(p, id); if (!was && complete(q, g.n)) p.send({ t: 'qready', id, title: q.title }); }
   const g = guildOf(p.s.guild); if (g && n) for (const [id, pr] of Object.entries(g.s.quests)) QUEST[id]?.objectives.forEach((o, i) => { if (o.type === type && (!o.target || o.target === target)) { pr.n[i] = Math.min(o.count, pr.n[i] + n); guildDirty(g); } });
   p.dirty = true;
 }
-export const complete = (q: QuestDef, n: number[]) => q.objectives.every((o, i) => n[i] >= o.count);
 export function finish(p: Player, id: string, choice?: string) {
   const q = QUEST[id], g = p.s.quests[id]; need(q && g, '진행 중인 의뢰가 아닙니다'); sync(p, id); need(complete(q, g.n), '아직 목표를 마치지 못했습니다'); const ch = q.choices?.find(c => c.id === choice); need(!q.choices || ch, '선택이 필요합니다');
   if (q.rewards.advance) need(q.stage === 1 ? CLASS[q.classId!].hidden || p.s.cls === 'novice' : p.s.cls === q.classId && p.s.stage === q.stage! - 1, '지금 직업으로는 완료할 수 없습니다');

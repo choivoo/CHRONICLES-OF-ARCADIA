@@ -19,7 +19,7 @@ export const MOB_MAPS: Record<number, number[]> = { 2: [1, 2, 3], 3: [3, 4, 5], 
 const regular: MonsterDef[] = TERRITORIES.flatMap(t => t.mobs.map((s, i) => {
   const [name, plan, ai, el] = s.split(' '); const element = el as Element; const span = t.level[1] - t.level[0];
   const level = Math.min(198, Math.round(t.level[0] + (i / 11) * span * 0.92)); const m = AI_MOD[ai]; const [w, h] = SIZE[plan]; const f = 0.85 + ((i * 7) % 5) * 0.08;
-  return { id: `mob_${t.no}_${i + 1}`, name, territory: t.no, level, plan, ai, element, elite: false, hp: Math.round(mobHp(level) * m.hp), atk: Math.round(mobAtk(level) * m.atk), def: Math.round(level * 1.6), speed: Math.round(48 * m.spd), exp: mobExp(level), gold: Math.round(4 + level * 1.7), w, h, hue: shade(EL_HUE[element][0], f), accent: EL_HUE[element][1], drops: [`mat_${t.no}_${(i % 3) + 1}`] };
+  return { id: `mob_${t.no}_${i + 1}`, name, territory: t.no, level, plan, ai, element, elite: false, hp: Math.round(mobHp(level) * m.hp), atk: Math.round(mobAtk(level) * m.atk), def: Math.round(level * 1.6), speed: Math.round(48 * m.spd), exp: mobExp(level), gold: Math.round(4 + level * 1.7), w, h, hue: shade(EL_HUE[element][0], f), accent: EL_HUE[element][1], drops: [`mat_${t.no}_${(i % 3) + 1}`, `tro_${t.no}_${i + 1}`] };
 }));
 const ELITE_AI: Record<string, string> = { walker: 'charger', hopper: 'bomber', charger: 'shielded', shooter: 'blinker', flyer: 'shooter', caster: 'summoner', burrow: 'splitter', bomber: 'splitter', healer: 'summoner', shielded: 'charger', splitter: 'charger', blinker: 'caster', summoner: 'blinker' };
 /** 정예: 원종의 행동에 두 번째 행동이 더해진다 (ai = "첫째+둘째") */
