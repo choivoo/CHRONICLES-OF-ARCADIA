@@ -1,0 +1,6 @@
+node_modules/
+dist/
+client/public/assets/
+*.log
+.env
+test-output/
