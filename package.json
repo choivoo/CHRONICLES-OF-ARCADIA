@@ -1,6 +1,6 @@
 {
   "name": "chronicles-of-arcadia",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -18,7 +18,8 @@
     "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server/index.js",
     "build": "npm run art && npm run build:client && npm run build:server",
     "start": "node dist/server/index.js",
-    "e2e": "node e2e/smoke.mjs"
+    "e2e": "node e2e/smoke.mjs",
+    "load": "tsx tools/load.ts"
   },
   "dependencies": {
     "galmuri": "^2.40.3",

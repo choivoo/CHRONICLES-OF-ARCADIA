@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
@@ -13,10 +14,14 @@ const store = url ? new PgStore(url, readFileSync(find(join(here, 'schema.sql'),
 const game = new Game(store, dev); await game.init();
 const root = find(join(here, '../dist/client'), join(here, '../client')) + sep; const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
 
+const zipped = new Map<string, Buffer>();
 const http = createServer((q, s) => {
   const path = decodeURIComponentSafe((q.url ?? '/').split('?')[0]); if (path === '/health') { s.writeHead(200, { 'content-type': 'application/json' }); return s.end(JSON.stringify({ ok: true, store: store.kind, online: game.online.length, rooms: game.world.rooms.size })); }
   let f = normalize(join(root, path === '/' ? 'index.html' : path)); if (!f.startsWith(root) || !existsSync(f) || !statSync(f).isFile()) { if (extname(path)) { s.writeHead(404); return s.end(); } f = join(root, 'index.html'); if (!existsSync(f)) { s.writeHead(404); return s.end('client not built'); } }
-  s.writeHead(200, { 'content-type': MIME[extname(f)] ?? 'application/octet-stream', 'cache-control': /-[\w-]{8}\.\w+$/.test(f) ? 'public,max-age=31536000,immutable' : 'no-cache', 'x-content-type-options': 'nosniff' }); createReadStream(f).pipe(s);
+const st = statSync(f), ext = extname(f), tag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`; const head: Record<string, string> = { 'content-type': MIME[ext] ?? 'application/octet-stream', etag: tag, 'cache-control': /-[\w-]{8}\.\w+$/.test(f) ? 'public,max-age=31536000,immutable' : 'no-cache', 'x-content-type-options': 'nosniff' };
+  if (q.headers['if-none-match'] === tag) { s.writeHead(304, head); return s.end(); } // 휴대기기 데이터 절약: 바뀌지 않은 그림은 다시 보내지 않는다
+  if (/\.(html|js|css|json|webmanifest)$/.test(f) && String(q.headers['accept-encoding'] ?? '').includes('gzip')) { let z = zipped.get(f + tag); if (!z) zipped.set(f + tag, z = gzipSync(readFileSync(f))); s.writeHead(200, { ...head, 'content-encoding': 'gzip', vary: 'accept-encoding' }); return s.end(z); }
+  s.writeHead(200, head); createReadStream(f).pipe(s);
 });
 function decodeURIComponentSafe(p: string) { try { return decodeURIComponent(p); } catch { return '/'; } }
 

@@ -5,3 +5,4 @@ client/public/assets/
 .env
 test-output/
 e2e/shots/
+data/export/

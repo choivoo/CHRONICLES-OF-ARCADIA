@@ -13,8 +13,8 @@ export const stop = (p: ChildProcess) => new Promise<void>(r => { p.on('exit', (
 /** 실제 WebSocket 으로 접속하는 시험용 플레이어 */
 export class Bot {
   ws!: WebSocket; log: M[] = []; st: M = {}; snap: M = {}; map: M = {}; id = ''; name = ''; token = ''; chars: M[] = []; party: M | null = null; guild: M | null = null; trade: M | null = null; closed = false; who = new Map<string, M>(); private seq = 0;
-  constructor(public port: number) {}
-  async open() { this.ws = new WebSocket(`ws://127.0.0.1:${this.port}/ws`); this.closed = false; this.ws.on('close', () => { this.closed = true; }); this.ws.on('message', d => this.on(JSON.parse(String(d)))); await new Promise((r, n) => { this.ws.once('open', r); this.ws.once('error', n); }); return this; }
+  constructor(public port: number, private ip = '') {}
+  async open() { this.ws = new WebSocket(`ws://127.0.0.1:${this.port}/ws`, this.ip ? { headers: { 'x-forwarded-for': this.ip } } : {}); this.closed = false; this.ws.on('close', () => { this.closed = true; }); this.ws.on('message', d => this.on(JSON.parse(String(d)))); await new Promise((r, n) => { this.ws.once('open', r); this.ws.once('error', n); }); return this; }
   on(m: M) { if (m.t !== 's') this.log.push(m); switch (m.t) { case 's': this.snap = m; (m.fx ?? []).forEach((f: M) => this.log.push({ ...f, t: 'fx', k: f.t })); break; case 'st': Object.assign(this.st, m.k); break; case 'map': this.map = m; this.snap = {}; this.seq = 0; break; case 'token': this.token = m.token; break; case 'chars': this.chars = m.list; break; case 'enter': this.id = m.id; this.name = m.name; this.st = {}; break; case 'party': this.party = m.list.length ? m : null; break; case 'guild': this.guild = m.g; break; case 'trade': this.trade = m.end ? null : m; break; case 'who': this.who.set(m.id, m); } }
   send(m: M) { this.ws.send(JSON.stringify(m)); }
   async until<T>(f: () => T, what: string, ms = 6000): Promise<NonNullable<T>> { const e = Date.now() + ms; while (Date.now() < e) { const v = f(); if (v) return v as NonNullable<T>; await wait(15); } throw new Error(`시간 초과: ${what}\n최근: ${JSON.stringify(this.log.slice(-6))}`); }

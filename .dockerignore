@@ -1,0 +1,7 @@
+node_modules
+dist
+.git
+client/public/assets
+e2e/shots
+data/export
+.env
