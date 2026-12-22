@@ -86,7 +86,7 @@ on('party', () => party.replaceChildren(...(G.party?.list.filter(p => p.id !== G
 
 // ── 메뉴 ─────────────────────────────────────────────────
 export const MENU: [string, string, string][] = [['bag', '소지품', 'I'], ['skill', '기술', 'K'], ['class', '전직', 'U'], ['quest', '의뢰', 'L'], ['map', '지도', 'M'], ['party', '파티', 'P'], ['guild', '길드', 'G'], ['friend', '친구', 'T'], ['ach', '기록', 'Y'], ['help', '도움말', 'H'], ['conf', '설정', 'O']];
-menu.append(h('button.mbtn', { onclick: () => menu.classList.toggle('open'), 'aria-label': '메뉴' }, '메뉴'), h('div.ml', MENU.map(([k, l, key]) => h('button', { onclick: () => { menu.classList.remove('open'); toggle(k); }, title: `${l} (${key})`, 'data-w': k }, l, h('kbd', key))))); on('win', k => toggle(k)); on('esc', () => { if (menu.classList.contains('open')) menu.classList.remove('open'); else if (document.activeElement === field) field.blur(); else if (!closeTop()) menu.classList.add('open'); });
+menu.append(h('button.mbtn', { onclick: () => menu.classList.toggle('open'), 'aria-label': '메뉴' }, '메뉴'), h('div.ml', MENU.map(([k, l, key]) => h('button', { onclick: () => { menu.classList.remove('open'); toggle(k); }, title: `${l} (${key})`, 'data-w': k }, l, h('kbd', key))))); on('win', k => toggle(k)); on('esc', () => { if (menu.classList.contains('open')) menu.classList.remove('open'); else if (document.activeElement === field) field.blur(); else if (!closeTop() && hud.classList.contains('t')) menu.classList.add('open'); });
 
 // ── 알림 ─────────────────────────────────────────────────
 on('near', n => prompt.replaceChildren(...(n ? [h('button.btn.gold', { onclick: () => world.interact() }, n.label, !touchOn() && h('kbd', '↑'))] : [])));

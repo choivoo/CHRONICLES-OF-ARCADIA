@@ -35,7 +35,7 @@ export function connect() {
   clearTimeout(timer); stopped = false; G.status = 'connecting'; emit('net'); const s = ws = new WebSocket(url());
   s.onopen = () => { if (ws !== s) return; tries = 0; G.status = 'on'; emit('net'); const t = token.get(); if (t) send({ t: 'session', token: t }); else emit('nosession'); };
   s.onmessage = e => { if (ws === s) receive(JSON.parse(e.data)); };
-  s.onclose = () => { if (ws !== s) return; ws = null; if (stopped) return; G.status = 'lost'; emit('net'); timer = window.setTimeout(connect, Math.min(8000, 500 * 2 ** tries++)); };
+  s.onclose = () => { if (ws !== s) return; ws = null; if (stopped) return; G.online = false; /* 다시 입장할 때까지 낡은 순번의 입력을 보내지 않는다 */ G.status = 'lost'; emit('net'); timer = window.setTimeout(connect, Math.min(8000, 500 * 2 ** tries++)); };
 }
 /** 화면이 다시 보이면 기다리지 않고 바로 잇는다 */
 addEventListener('online', () => { if (G.status === 'lost') connect(); });

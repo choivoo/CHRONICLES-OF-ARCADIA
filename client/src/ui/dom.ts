@@ -54,7 +54,7 @@ export const defWin = (name: string, w: Win) => { defs.set(name, w); for (const 
 export const isOpen = (n: string) => opened.has(n);
 export function open(name: string, arg?: unknown) {
   const w = defs.get(name); if (!w || !G.me?.d) return; const was = opened.get(name); if (was) { was.arg = arg; paint(name); layer.append(was.el); return; } if (innerWidth < 1180) closeAll(); sound('open');
-  const body = h('div.body'); const el = h('section.win.panel' + (w.wide ? '.wide' : ''), { role: 'dialog', 'aria-label': w.title }, h('header', h('h2', w.title), h('button.x', { onclick: () => close(name), 'aria-label': '닫기' }, '✕')), body); opened.set(name, { el, body, arg, late: false }); layer.append(el); layer.classList.toggle('two', opened.size > 1); drag(el); paint(name);
+  const body = h('div.body'); const el = h('section.win.panel.w-' + name + (w.wide ? '.wide' : ''), { role: 'dialog', 'aria-label': w.title }, h('header', h('h2', w.title), h('button.x', { onclick: () => close(name), 'aria-label': '닫기' }, '✕')), body); opened.set(name, { el, body, arg, late: false }); layer.append(el); layer.classList.toggle('two', opened.size > 1); drag(el); paint(name);
 }
 export function close(name: string) { const o = opened.get(name); if (!o) return; o.el.remove(); opened.delete(name); layer.classList.toggle('two', opened.size > 1); defs.get(name)!.closed?.(); }
 export const closeAll = () => [...opened.keys()].forEach(close); export const toggle = (n: string, arg?: unknown) => isOpen(n) ? close(n) : open(n, arg);

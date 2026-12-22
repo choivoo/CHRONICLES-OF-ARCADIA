@@ -4,3 +4,4 @@ client/public/assets/
 *.log
 .env
 test-output/
+e2e/shots/
