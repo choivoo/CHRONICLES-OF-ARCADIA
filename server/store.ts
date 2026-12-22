@@ -24,7 +24,8 @@ const th = (t: string) => createHash('sha256').update(t).digest('hex');
 export class PgStore implements Store {
   kind = 'postgresql'; private pool: pg.Pool;
   constructor(url: string, private schema: string) { this.pool = new pg.Pool({ connectionString: url, max: 8, ssl: /sslmode=require/.test(url) ? { rejectUnauthorized: process.env.PG_INSECURE_SSL !== '1' } : undefined }); this.pool.on('error', e => console.error('[db]', e.message)); }
-  async init() { await this.pool.query(this.schema); }
+  /** 여러 서버가 동시에 켜져도 표를 한 번만 만들도록 거래 잠금 안에서 실행한다 (여러 문장을 한 번에 보내면 한 거래로 묶인다) */
+  async init() { await this.pool.query(`SELECT pg_advisory_xact_lock(727401);\n${this.schema}`); }
   async close() { await this.pool.end(); }
   async createAccount(name: string, pass: string) { const id = randomUUID(); const r = await this.pool.query('INSERT INTO accounts(id,name,pass) VALUES($1,$2,$3) ON CONFLICT DO NOTHING', [id, name, hashPass(pass)]); return r.rowCount ? id : null; }
   async login(name: string, pass: string) { const r = await this.pool.query('SELECT id,pass FROM accounts WHERE name=$1', [name]); return r.rows[0] && checkPass(pass, r.rows[0].pass) ? r.rows[0].id : null; }
