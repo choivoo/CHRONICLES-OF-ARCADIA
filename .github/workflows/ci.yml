@@ -42,3 +42,19 @@ jobs:
         with: { name: screenshots, path: e2e/shots, if-no-files-found: ignore }
       - uses: actions/upload-artifact@v4
         with: { name: game-dist, path: dist }
+  docker:
+    name: Docker 배포 구성 기동
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+      - run: docker compose up -d --build --wait --wait-timeout 90
+      - name: 상태·화면·PostgreSQL 저장 확인
+        run: |
+          curl -fsS http://localhost:8787/health | tee health.json
+          grep -q '"store":"postgresql"' health.json
+          curl -fsS http://localhost:8787/ | grep -q '<title>'
+          curl -fsS -o /dev/null http://localhost:8787/assets/icons.png
+      - if: failure()
+        run: docker compose logs
